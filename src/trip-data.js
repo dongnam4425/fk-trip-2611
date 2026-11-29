@@ -45,7 +45,15 @@ const SEED = {
     // 여행 전 준비물(캐리어 등) 지출을 따로 모으는 칸. 예산은 0에서 시작하고, 항목별 화면에서 숫자를 눌러 올리거나
     // '항목 추가'로 캐리어 10만원 같은 항목을 직접 넣으면 된다. id b11~은 기본 항목(budgetHidden으로 지우기 가능).
     {id:"b11", cat:"준비물", amt:0}],
-  expenses: [],
+  // 여행 중 쓴 돈. 여기 넣은 지출은 앱을 열 때 휴대폰 기록에 자동으로 합쳐진다(같은 id는 다시 넣지 않음).
+  // 앱에서 지운 기본 지출은 expHidden에 id가 남아 다시 들어오지 않는다.
+  expenses: [
+    {id:"e1", cat:"b6", day:"d1", amount:800, cur:"JPY", memo:"공항→하카타 버스 (2인, 인당 ¥400)", kind:"shared", who:"a"},
+    {id:"e2", cat:"b6", day:"d1", amount:300, cur:"JPY", memo:"하카타→미노시마 47번 버스 (2인, 인당 ¥150)", kind:"shared", who:"a"},
+    {id:"e3", cat:"b5", day:"d1", amount:227, cur:"JPY", memo:"편의점", kind:"shared", who:"a"},
+    {id:"e4", cat:"b8", day:"d1", amount:49650, cur:"KRW", memo:"인천공항 면세점", kind:"personal", who:"a"},
+    {id:"e5", cat:"b5", day:"d1", amount:38600, cur:"KRW", memo:"인천공항 쉐이크쉑 버거", kind:"personal", who:"a"}
+  ],
   todos: [
     // done: true는 앱을 열 때 휴대폰 쪽 항목에도 그대로 반영된다(mergeSeed). 이미 체크된 항목은 그대로 둔다.
     {id:"t0", txt:"11/29 라멘 이나다 이후 일정", done:true},

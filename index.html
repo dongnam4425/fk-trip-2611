@@ -295,7 +295,15 @@ const SEED = {
     // 여행 전 준비물(캐리어 등) 지출을 따로 모으는 칸. 예산은 0에서 시작하고, 항목별 화면에서 숫자를 눌러 올리거나
     // '항목 추가'로 캐리어 10만원 같은 항목을 직접 넣으면 된다. id b11~은 기본 항목(budgetHidden으로 지우기 가능).
     {id:"b11", cat:"준비물", amt:0}],
-  expenses: [],
+  // 여행 중 쓴 돈. 여기 넣은 지출은 앱을 열 때 휴대폰 기록에 자동으로 합쳐진다(같은 id는 다시 넣지 않음).
+  // 앱에서 지운 기본 지출은 expHidden에 id가 남아 다시 들어오지 않는다.
+  expenses: [
+    {id:"e1", cat:"b6", day:"d1", amount:800, cur:"JPY", memo:"공항→하카타 버스 (2인, 인당 ¥400)", kind:"shared", who:"a"},
+    {id:"e2", cat:"b6", day:"d1", amount:300, cur:"JPY", memo:"하카타→미노시마 47번 버스 (2인, 인당 ¥150)", kind:"shared", who:"a"},
+    {id:"e3", cat:"b5", day:"d1", amount:227, cur:"JPY", memo:"편의점", kind:"shared", who:"a"},
+    {id:"e4", cat:"b8", day:"d1", amount:49650, cur:"KRW", memo:"인천공항 면세점", kind:"personal", who:"a"},
+    {id:"e5", cat:"b5", day:"d1", amount:38600, cur:"KRW", memo:"인천공항 쉐이크쉑 버거", kind:"personal", who:"a"}
+  ],
   todos: [
     // done: true는 앱을 열 때 휴대폰 쪽 항목에도 그대로 반영된다(mergeSeed). 이미 체크된 항목은 그대로 둔다.
     {id:"t0", txt:"11/29 라멘 이나다 이후 일정", done:true},
@@ -454,6 +462,12 @@ function mergeSeed(old) {
     if (/^b\d+$/.test(b.id)) { o.amt = b.amt; o.cat = b.cat; o.fixed = !!b.fixed; }
     if (o.paid === undefined) o.paid = !!b.paid;
     else if (b.paid && !(paidSet && Object.prototype.hasOwnProperty.call(paidSet, b.id))) o.paid = true; });
+  // 지출: 새로 올라온 기본 지출(SEED.expenses)은 이 기기에 같은 id가 없고, 내가 지운 id(expHidden)가 아니면 더한다.
+  // 앱에서 직접 기록한 지출(id uid())은 기본 목록에 없으니 그대로 남는다. 사용자가 고친 내용은 건드리지 않는다.
+  const hidE = new Set((old.expHidden || []).map(String)), oldExp = Array.isArray(old.expenses) ? old.expenses : [];
+  r.expHidden = [...hidE];
+  r.expenses = oldExp.filter(e => e && e.id && !hidE.has(String(e.id))).map(e => clone(e));
+  (SEED.expenses || []).forEach(e => { if (hidE.has(String(e.id))) return; if (!r.expenses.some(x => String(x.id) === String(e.id))) r.expenses.push(clone(e)); });
   return r;
 }
 let merged = false;
@@ -861,7 +875,7 @@ document.addEventListener("click", e => {
   if (t.id === "sync-out") { const data = JSON.stringify({fk: 1, expenses: S.expenses, nameA: S.nameA, nameB: S.nameB, pb: {[me]: (S.pb && S.pb[me]) || {}}}); const done = () => toast("내 기록을 복사했습니다. 카톡으로 보내세요"); if (navigator.clipboard) navigator.clipboard.writeText(data).then(done, () => { const b = $("#sync-box"); b.style.display = "block"; b.value = data; b.select(); toast("복사가 안 돼서 칸에 띄웠어요. 길게 눌러 복사하세요"); }); return; }
   if (t.id === "sync-in") { const b = $("#sync-box"); if (b.style.display === "none" || !b.value.trim()) { b.style.display = "block"; b.value = ""; return b.focus(); } try { const o = JSON.parse(b.value.trim()); if (!o.fk || !Array.isArray(o.expenses)) throw 0; const ids = new Set(S.expenses.map(x => x.id)); let k = 0; o.expenses.forEach(x => { if (x && x.id && !ids.has(x.id) && typeof x.amount === "number") { S.expenses.push({id: String(x.id), cat: String(x.cat), day: String(x.day), amount: x.amount, cur: x.cur === "KRW" ? "KRW" : "JPY", memo: String(x.memo || "").slice(0, 80), kind: x.who === "c" || x.kind !== "personal" ? "shared" : "personal", who: x.who === "b" ? "b" : x.who === "c" ? "c" : "a"}); k++; } }); let pbN = 0; if (o.pb && typeof o.pb === "object") ["a", "b"].forEach(p => { const src = o.pb[p]; if (p === me || !src || typeof src !== "object") return; S.pb = S.pb || {}; S.pb[p] = {}; S.budget.forEach(b => { if (typeof src[b.id] === "number" && src[b.id] >= 0) S.pb[p][b.id] = Math.round(src[b.id]); }); pbN++; }); drawAll(); return save(k + "건을 합쳤습니다" + (pbN ? ", 상대 예산도 받았어요" : "")); } catch (x) { return toast("기록 형식이 맞지 않습니다. 받은 내용을 그대로 붙여넣어주세요"); } }
   if (d.cur) { $$("#x-cur button").forEach(b => b.classList.toggle("on", b === t)); return; }
-  if (d.dx) { const snap = clone(S); S.expenses = S.expenses.filter(x => x.id !== d.dx); drawAll(); return save("지출을 지웠습니다", snap); }
+  if (d.dx) { const snap = clone(S); const del = S.expenses.find(x => x.id === d.dx); if (del && (SEED.expenses || []).some(s => s.id === del.id)) { S.expHidden = S.expHidden || []; if (!S.expHidden.includes(del.id)) S.expHidden.push(del.id); } S.expenses = S.expenses.filter(x => x.id !== d.dx); drawAll(); return save("지출을 지웠습니다", snap); }
   if (t.id === "x-add") { const a = parseFloat($("#x-amt").value.replace(/[^\d.]/g, "")); if (!(a > 0)) return $("#x-amt").focus(); const who = ($("#x-who .on") || {dataset: {}}).dataset.who || "a", kind = who === "c" ? "shared" : ($("#x-kind .on") || {dataset: {}}).dataset.kind || "shared"; S.expenses.push({id: uid(), cat: $("#x-cat").value, day: $("#x-day").value, amount: a, cur: ($("#x-cur .on") || {dataset: {}}).dataset.cur || "JPY", memo: $("#x-memo").value.trim(), kind, who}); bTab = "list"; drawAll(); return save(who === "c" ? "공용 결제로 기록했습니다" : "지출을 기록했습니다"); }
   if (t.id === "todo-add") { const v = $("#todo-new").value.trim(); if (!v) return $("#todo-new").focus(); S.todos.push({id: uid(), txt: v, done: false}); drawAll(); return save("추가했습니다"); }
   if (t.id === "pack-add") { const el = $("#pack-new"), v = el.value.trim(); if (!v) return el.focus(); S.pack.push({id: uid(), txt: v, sub: "", done: false}); drawAll(); return save("준비물을 추가했습니다"); }
