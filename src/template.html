@@ -419,6 +419,11 @@ function mergeSeed(old) {
 }
 let merged = false;
 try { const l = localStorage.getItem("fk4"); S = l ? JSON.parse(l) : null; if (!S || S.v !== 2) S = clone(SEED); else if (S.rev !== SEED.rev) { S = mergeSeed(S); merged = true; } } catch (e) { S = clone(SEED); }
+// 예전 11/29 임시 기본 지출(e1~e3)은 실제 기록으로 대체됐다. 이미 새 기본값으로 병합된 기기에도 남지 않게 열 때마다 걷어낸다.
+if (Array.isArray(S.expenses) && S.expenses.some(e => e && /^e[123]$/.test(String(e.id)))) {
+  S.expenses = S.expenses.filter(e => !(e && /^e[123]$/.test(String(e.id))));
+  try { localStorage.setItem("fk4", JSON.stringify(S)); } catch (e) {}
+}
 applyPaid();
 applyPack();
 if (merged) { persist(); setTimeout(() => toast("새로 올라온 일정을 받아왔어요"), 900); } else { persistPaid(); persistPack(); }
