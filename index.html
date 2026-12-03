@@ -682,7 +682,7 @@ function heroBody() {
   }
   if (view === "budget") {
     const L = ledger(), Y = yenLedger(), nm = me === "b" ? L.B : L.A, mine = me === "b" ? Y.totB : Y.totA, per = me === "b" ? Y.perB : Y.perA;
-    return {big: null, unit: "¥", left: mine, cap: `${nm} · 11/29~12/03 · 개인 ${yen(per)} + 공동 몫 ${yen(Y.half)}`, tiles: [[L.A, yen(Y.totA)], [L.B, yen(Y.totB)], ["공동 지출", yen(Y.shared)]]};
+    return {big: null, unit: "엔", left: mine, cap: `${nm} · 11/29~12/03 · 개인 ${yen(per)} + 공동 몫 ${yen(Y.half)}`, tiles: [[L.A, yen(Y.totA)], [L.B, yen(Y.totB)], ["공동 지출", yen(Y.shared)]]};
   }
   const done = S.todos.filter(t => t.done).length;
   return {big: `${done}<small>/${S.todos.length}</small>`, cap: "정한 것", tiles: [["남음", S.todos.length - done + "개"], ["출발까지", dday()], ["기록", S.expenses.length + "건"]]};
@@ -690,7 +690,7 @@ function heroBody() {
 function dday() { const now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), now.getDate()), d = Math.round((new Date(2026, 10, 29) - t) / 864e5); return d > 0 ? d + "일" : d > -6 ? "여행 중" : "완료"; }
 function drawHero(animNum) {
   const h = heroBody();
-  const unit = h.unit || "만원", unitFmt = h.unit === "¥" ? yenPart : manNum;
+  const unit = h.unit || "만원", unitFmt = h.unit === "엔" ? yenPart : manNum;
   $("#big").classList.toggle("money", h.big === null); $("#big").innerHTML = h.big !== null ? h.big : esc(unitFmt(h.left)) + `<small>${unit}</small>`;
   $("#cap").textContent = h.cap;
   $("#tiles").innerHTML = h.tiles.map(t => `<div class="tile"><span>${esc(t[0])}</span><b>${esc(t[1])}</b></div>`).join("");
