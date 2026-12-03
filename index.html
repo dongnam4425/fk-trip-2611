@@ -584,6 +584,12 @@ if (Array.isArray(S.expenses) && S.expenses.some(e => e && /^e[123]$/.test(Strin
   S.expenses = S.expenses.filter(e => !(e && /^e[123]$/.test(String(e.id))));
   try { localStorage.setItem("fk4", JSON.stringify(S)); } catch (e) {}
 }
+// 전체 장부로 갈아끼운 뒤 한 번만 정산완료 표시를 초기화한다 — 지금 남은 정산액이 그대로 보이게.
+if (!S.settleInit) {
+  (S.expenses || []).forEach(e => { e.settled = false; });
+  S.settleInit = true;
+  try { localStorage.setItem("fk4", JSON.stringify(S)); } catch (e) {}
+}
 applyPaid();
 applyPack();
 if (merged) { persist(); setTimeout(() => toast("새로 올라온 일정을 받아왔어요"), 900); } else { persistPaid(); persistPack(); }
