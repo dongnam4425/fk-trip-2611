@@ -107,10 +107,16 @@ h2{font-size:19px;font-weight:600;margin:10px 0 12px;letter-spacing:-.01em}
 .mid small.cr:empty{display:none}
 .card.it .t{font:400 24px/1 "Inter",sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .card.it .t.w{font-size:14px;font-weight:500;color:var(--sub)}
-.ch{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ch>div{min-width:0;flex:1}
 .ch b{font-weight:600;font-size:15.5px;display:block}
 .ch small{display:block;color:var(--sub);font-size:13px;margin-top:1px}
-.ch .t{font:400 26px/1 "Inter",sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch .t{font:400 26px/1 "Inter",sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.ch .t .mw{font-size:14px;margin-left:2px}
+.ch .own{font-size:11.5px;font-weight:600;color:var(--sub);white-space:nowrap}
+/* 항목별 카드: 공용 몫 + 개인 지출 요약 한 줄 */
+.csum{margin-top:7px;font-size:12px;line-height:1.45;color:var(--sub)}
+.csum b{color:var(--ink);font-weight:600;white-space:nowrap}
 .ch .t.w{font-size:16px;font-weight:500;padding-top:4px}
 .gm{position:relative;display:block;margin-top:12px;height:150px;border-radius:16px;overflow:hidden;background:#e2e7ee}
 .gm iframe{position:absolute;inset:-40px 0;width:100%;height:calc(100% + 80px);border:0;pointer-events:none}
@@ -118,8 +124,13 @@ h2{font-size:19px;font-weight:600;margin:10px 0 12px;letter-spacing:-.01em}
 .gm>a{position:absolute;inset:0}
 .gm .by{position:absolute;right:8px;bottom:8px;z-index:2;font-size:10.5px;color:#fff;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm .by a{color:#fff;text-decoration:none}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--sub)}
-.foot .st{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--sub);flex-wrap:nowrap}
+.foot .fl{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.foot .fl .pct{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot .fl .chk{min-width:0}
+.foot .fl .chk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot .fr{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto}
+.foot .st{display:inline-flex;align-items:center;gap:6px;color:var(--ink);flex:none;white-space:nowrap}
 .foot .st i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .lk{border:0;background:none;color:var(--sub);font-size:12.5px;padding:4px 0;text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .go{display:inline-flex;align-items:center;gap:4px;color:var(--ink);text-decoration:none;font-weight:500;font-size:13px;min-height:32px}
@@ -199,7 +210,8 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.55}
 .agi{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
 .agi .t{font:500 16px "Inter",sans-serif}.agi b{display:block;font-weight:600}.agi small{color:var(--sub);font-size:12.5px}
 .seg2{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
-.seg2 button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;font-weight:500;font-size:14px;color:var(--sub)}
+.seg2 button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;font-weight:500;font-size:14px;color:var(--sub);white-space:nowrap;padding:0 6px}
+.seg2 button em{font-style:normal;font-size:10.5px;font-weight:500;opacity:.62;margin-left:4px}
 .seg2 button.on{background:var(--ink);color:#fff}
 .rc{padding:6px}
 .rcbtn{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#3b7be0,#8fb6ef);color:#fff;cursor:pointer}
@@ -225,7 +237,11 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.55}
 .cdet{border-top:1px solid var(--line);margin-top:8px;padding-top:2px}
 .cdet .cx{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;font-size:12.5px;color:var(--sub);border-bottom:1px dotted var(--line)}
 .cdet .cx:last-child{border-bottom:0}
-.cdet .cx b{color:var(--ink);font-weight:600;white-space:nowrap;font:600 13px "Inter",sans-serif}
+.cdet .cx span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdet .cx b{color:var(--ink);font-weight:600;white-space:nowrap;font:600 13px "Inter",sans-serif;flex:none}
+.cdet .cgrp{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0 3px;font-size:11.5px;font-weight:600;color:var(--sub);letter-spacing:.01em}
+.cdet .cgrp:first-child{padding-top:3px}
+.cdet .cgrp b{color:var(--ink);font:600 12.5px "Inter",sans-serif;white-space:nowrap}
 .cdet .cx.tot{border-bottom:0;border-top:1px dashed var(--line);margin-top:2px;padding-top:8px;color:var(--ink)}
 .cdet .cx.tot b{font-size:14px}
 .moreb{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;min-height:28px;white-space:nowrap}
@@ -626,7 +642,6 @@ let listF = "all";
 const catOpen = new Set();
 // 항목별 탭에서 보는 범위 — "mine"(내 몫: 개인 + 공동 절반) / "a"(동엽 개인) / "b"(화영 개인) / "shared"(공용).
 // 더보기·사람 전환을 눌러도 이 값을 그대로 두고 화면만 다시 그린다(공용으로 튀지 않게).
-let catScope = "mine";
 let cur = 0, view = "plan", tab = "list", bTab = "list", mapFocus = null, undo = null, edit = null, pendImg = null, lastLeft = null, editEx = null;
 // 결제 완료(paid)는 본문(fk4)과 따로 작은 키(fk4-paid)에도 적어 둔다.
 // 본문이 커서 저장에 실패하거나 다른 탭이 옛 본문을 덮어써도 결제 완료 표시는 남는다.
@@ -889,45 +904,46 @@ function budgetMain() {
       <p class="sv" style="margin-top:10px">체크한 상태는 이 휴대폰에 저장돼요. 목록이 새로 올라와도 체크는 그대로 남아요.</p>`;
   }
   else { const fx = S.budget.filter(b => b.fixed), pd = fx.filter(b => b.paid), own = o => o === "a" ? L.A + "만" : L.B + "만";
-    // 항목별 보기 범위: 내 몫(개인+공동 절반) / 한 사람 개인 / 공용. 카드 금액과 '더보기'가 같은 범위를 쓴다.
-    const sc = catScope, scP = sc === "a" ? "a" : sc === "b" ? "b" : me, scN = scP === "b" ? L.B : L.A;
+    // 항목별: 카드 금액 = 공용 몫(절반) + 고른 사람(me)의 개인 지출. 위쪽 동엽/화영 스위치만 바꾸면 두 사람 차이가 그대로 보인다.
     const payerP = e => (e.who === "b" ? "b" : "a");
+    const meN = me === "b" ? L.B : L.A;
+    const byDay = (x, y) => S.days.findIndex(d => d.id === x.day) - S.days.findIndex(d => d.id === y.day);
     // 한 사람이 개인으로 쓴 돈만 (그 사람 이름의 결제 완료 고정 예산 포함, 공동 몫은 빼고).
     const persAmt = (p, b) => S.expenses.filter(e => e.cat === b.id && !e.cash && kindOf(e) === "personal" && payerP(e) === p).reduce((a, e) => a + krw(e), 0) + (b.fixed && b.paid && b.owner === p ? b.amt : 0);
     // 공용으로 나간 돈 전체(반씩 나누기 전, 결제 완료된 공용 고정 예산 포함).
     const sharAmt = b => S.expenses.filter(e => e.cat === b.id && !e.cash && kindOf(e) === "shared").reduce((a, e) => a + krw(e), 0) + (b.fixed && b.paid && !b.owner ? b.amt : 0);
-    const catAmt = b => sc === "shared" ? sharAmt(b) : sc === "mine" ? pSpent(scP, b) : persAmt(scP, b);
-    const catBud = b => sc === "shared" ? b.amt : pBud(scP, b);
-    const scTot = S.budget.reduce((a, b) => a + catAmt(b), 0);
-    const scNote = sc === "mine" ? `${esc(scN)} 기준이에요. 공용은 반, 개인은 본인 것만 들어가요. 예산 숫자를 눌러 고칠 수 있어요.`
-      : sc === "shared" ? "공용으로 쓴 돈만 모았어요. 반씩 나눠 내니 1인 몫은 절반이에요."
-      : `${esc(josa(scN, "이", "가"))} 개인으로 쓴 돈만 모았어요. 공용으로 쓴 돈은 빠져 있어요.`;
-    const scSum = sc === "mine" ? `예산 합계 <b style="color:var(--ink)">${won(S.budget.reduce((a, b) => a + b.amt, 0))}</b> · 내 몫 <b style="color:var(--ink)">${won(pTotal(me))}</b>`
-      : sc === "shared" ? `공용 합계 <b style="color:var(--ink)">${won(scTot)}</b> · 반씩 나눠 1인 <b style="color:var(--ink)">${won(scTot / 2)}</b>`
-      : `${esc(scN)} 개인 합계 <b style="color:var(--ink)">${won(scTot)}</b>`;
+    const halfAmt = b => sharAmt(b) / 2;             // 카드에 들어가는 공용 몫(절반)
+    const catBud = b => pBud(me, b);
+    const halfTot = S.budget.reduce((a, b) => a + halfAmt(b), 0), persTot = S.budget.reduce((a, b) => a + persAmt(me, b), 0);
     // 항목 추가: 이름 + 금액(원) + 누구 것인지(공용 반반 / 한 사람 몫) → 예산 합계·1인당 예산·히어로에 바로 합산된다.
-    body = `<div class="pills" id="cat-scope" role="group" aria-label="항목별 보기" style="margin:0 0 10px">${[["mine", "내 몫 (개인+공동)"], ["a", L.A + " 개인"], ["b", L.B + " 개인"], ["shared", "공용"]].map(o => `<button class="pill${sc === o[0] ? " on" : ""}" data-cscope="${o[0]}" aria-pressed="${sc === o[0] ? "true" : "false"}">${esc(o[1])}</button>`).join("")}</div><p class="sv" style="margin:0 0 8px">${scNote}</p><p class="sv" style="margin:0 0 4px">${scSum}</p><p class="sv" style="margin:0 0 10px"><b style="color:var(--ink)">결제 완료 ${pd.length}/${fx.length}</b> · ${won(pd.reduce((a, b) => a + b.amt, 0))} 반영</p>`
+    body = `<p class="sv" style="margin:0 0 4px">카드 금액은 <b style="color:var(--ink)">공용 몫(절반)</b> + <b style="color:var(--ink)">${esc(meN)} 개인 지출</b>이에요. 위에서 사람을 바꾸면 개인 지출 차이만큼 달라져요.</p><p class="sv" style="margin:0 0 4px">공용 몫 합계 <b style="color:var(--ink)">${won(halfTot)}</b> · ${esc(meN)} 개인 <b style="color:var(--ink)">${won(persTot)}</b> · 합계 <b style="color:var(--ink)">${won(halfTot + persTot)}</b></p><p class="sv" style="margin:0 0 10px"><b style="color:var(--ink)">결제 완료 ${pd.length}/${fx.length}</b> · ${won(pd.reduce((a, b) => a + b.amt, 0))} 반영</p>`
       + `<div class="card"><div class="ch"><div><b>항목 추가</b><small>예: 캐리어 / 100,000원 — 넣으면 합계와 1인당 예산에 바로 들어가요</small></div></div>
       <div class="row" style="margin-top:10px;flex-wrap:nowrap;gap:8px"><input class="in" id="bi-cat" placeholder="캐리어" aria-label="항목 이름" style="flex:1;min-width:0"><input class="in" id="bi-amt" inputmode="numeric" placeholder="100,000원" aria-label="금액(원)" style="flex:none;width:8.4em;text-align:right"></div>
       <label class="lbl">누구 것인가요</label><div class="seg2" id="bi-who"><button data-bwho="c" class="on">공용 (반반)</button><button data-bwho="a">${esc(L.A)}만</button><button data-bwho="b">${esc(L.B)}만</button></div>
       <button class="btn" id="bi-add" style="width:100%;margin-top:12px">항목 추가</button></div>`
-      + S.budget.map(b => { const s = catAmt(b), a = catBud(b), p = a ? s / a : 0, over = s > a, pct = a ? Math.min(100, p * 100) : (s ? 100 : 0), ownTxt = b.owner ? own(b.owner) : "";
-      // 항목별 '더보기': 위 카드 금액과 똑같은 범위의 지출만 펼친다 — 개인 뷰에서는 그 사람 개인만, 공용 뷰에서는 공용만.
-      // 공동은 반씩 들어가니 내 몫 뷰에서만 전체 금액과 내 몫(절반)을 같이 보여준다.
-      const inSc = e => sc === "shared" ? kindOf(e) === "shared" : sc === "mine" ? (kindOf(e) === "shared" || (kindOf(e) === "personal" && payerP(e) === scP)) : (kindOf(e) === "personal" && payerP(e) === scP);
-      const exs = S.expenses.filter(e => e.cat === b.id && !e.cash && inSc(e)).sort((x, y) => S.days.findIndex(d => d.id === x.day) - S.days.findIndex(d => d.id === y.day));
-      const fixRow = !!(b.fixed && b.paid && (sc === "shared" ? !b.owner : sc === "mine" ? true : b.owner === scP)), nRow = exs.length + (fixRow ? 1 : 0);
+      + S.budget.map(b => { const sh = halfAmt(b), pe = persAmt(me, b), s = sh + pe, a = catBud(b), p = a ? s / a : 0, over = s > a, pct = a ? Math.min(100, p * 100) : (s ? 100 : 0), ownTxt = b.owner ? own(b.owner) : "";
+      // '더보기': 개인 지출을 먼저, 그 아래 공용 지출. 카드 금액과 똑같이 공용은 절반만 들어간다.
+      const exsP = S.expenses.filter(e => e.cat === b.id && !e.cash && kindOf(e) === "personal" && payerP(e) === me).sort(byDay);
+      const exsS = S.expenses.filter(e => e.cat === b.id && !e.cash && kindOf(e) === "shared").sort(byDay);
+      const fixP = !!(b.fixed && b.paid && b.owner === me), fixS = !!(b.fixed && b.paid && !b.owner), nRow = exsP.length + exsS.length + (fixP ? 1 : 0) + (fixS ? 1 : 0);
       const open = catOpen.has(b.id);
-      const totLbl = sc === "shared" ? "합계 공용" : sc === "mine" ? "합계 내 몫" : `합계 ${esc(scN)} 개인`;
-      const det = open && nRow ? `<div class="cdet">${exs.map(e => { const d = S.days.find(x => x.id === e.day), k = kindOf(e);
-        const amtTxt = x => x.cur === "JPY" ? yen(x.amount) : won(x.amount);
-        const right = sc === "mine" && k === "shared" ? `총 ${amtTxt(e)} · 내 몫 ${amtTxt({cur: e.cur, amount: e.amount / 2})}` : amtTxt(e);
-        return `<div class="cx"><span>${d ? `${+d.date.slice(5, 7)}/${+d.date.slice(8)}` : ""} · ${esc(e.memo || b.cat)} · ${e.who === "b" ? esc(L.B) : e.who === "c" ? "공용" : esc(L.A)} · ${k === "shared" ? "공동" : "개인"}</span><b>${right}</b></div>`; }).join("")}${fixRow ? `<div class="cx"><span>예산 결제 완료${sc === "shared" ? " (공동 반반)" : sc === "mine" ? " 몫" + (b.owner ? "" : " (공동 반반)") : " (" + esc(ownTxt) + ")"}</span><b>${won(sc === "mine" ? pFix(scP, b) : b.amt)}</b></div>` : ""}<div class="cx tot"><span>${totLbl}</span><b>${won(s)}</b></div>${sc === "shared" ? `<div class="cx"><span>반씩 나눠 1인 몫</span><b>${won(s / 2)}</b></div>` : ""}</div>` : "";
-      return `<div class="card"><div class="ch"><div><b>${esc(b.cat)}${b.owner ? ` <span style="font-size:11.5px;font-weight:600;color:var(--sub)">${esc(ownTxt)}</span>` : ""}</b><small>${sc === "shared" ? `예산 ${won(b.amt)}` : `예산 <input class="bamt" data-pb="${b.id}" data-pbp="${scP}" inputmode="decimal" aria-label="${esc(b.cat)} 예산(만원)" value="${manNum(a)}">만원`}</small></div><span class="t">${manNum(s)}<span style="font-size:14px;margin-left:2px">만원</span></span></div>
+      const one = e => e.cur === "JPY" ? yen(e.amount) : won(e.amount);
+      const row = (e, half) => { const d = S.days.find(x => x.id === e.day);
+        return `<div class="cx"><span>${d ? `${+d.date.slice(5, 7)}/${+d.date.slice(8)}` : ""} · ${esc(e.memo || b.cat)}</span><b>${one(half ? { cur: e.cur, amount: e.amount / 2 } : e)}</b></div>`; };
+      const det = open && nRow ? `<div class="cdet">
+        <div class="cgrp">${esc(meN)} 개인 소계<b>${won(pe)}</b></div>
+        ${exsP.map(e => row(e)).join("") + (fixP ? `<div class="cx"><span>예산 결제 완료 (${esc(ownTxt)})</span><b>${won(b.amt)}</b></div>` : "") || `<div class="cx"><span>${esc(meN)} 개인 지출 없음</span><b>0원</b></div>`}
+        <div class="cgrp">공용 내 몫 (절반)<b>${won(sh)}</b></div>
+        ${exsS.map(e => row(e, 1)).join("") + (fixS ? `<div class="cx"><span>예산 결제 완료 (공용 반반)</span><b>${won(b.amt / 2)}</b></div>` : "") || `<div class="cx"><span>공용 지출 없음</span><b>0원</b></div>`}
+        <div class="cx tot"><span>합계 (공용+개인)</span><b>${won(s)}</b></div></div>` : "";
+      return `<div class="card"><div class="ch"><div class="chl"><b>${esc(b.cat)}${b.owner ? ` <span class="own">${esc(ownTxt)}</span>` : ""}</b><small>예산 <input class="bamt" data-pb="${b.id}" data-pbp="${me}" inputmode="decimal" aria-label="${esc(b.cat)} 예산(만원)" value="${manNum(a)}">만원</small></div><span class="t">${manNum(s)}<span class="mw">만원</span></span></div>
+      <div class="csum">공용 몫 ${won(sh)}${pe ? ` + ${esc(meN)} 개인 ${won(pe)}` : " · 개인 0원"}</div>
       <div class="gauge"><i style="width:${pct.toFixed(1)}%"></i><u style="left:${pct.toFixed(1)}%"></u></div><div class="scale"><span>0</span><span>${won(a)}</span></div>
-      <div class="foot">${b.fixed ? `<label class="chk${b.paid ? " on" : ""}"><input type="checkbox" data-paid="${b.id}"${b.paid ? " checked" : ""}><span>${b.paid ? "결제 완료 · 반영됨" : b.owner ? "결제 완료 (" + esc(ownTxt) + ")" : "결제 완료 (공용으로 반반)"}</span></label>` : `<span>${a ? (p * 100).toFixed(0) + "% 사용" : (s ? "예산 없음 · " + won(s) + " 씀" : "예산 없음")}</span>`}<span class="st"><i style="background:${over ? "var(--warn)" : "var(--ok)"}"></i>${over ? "초과" : "여유"}</span><button class="moreb${open ? " on" : ""}" data-catmore="${esc(b.id)}" aria-expanded="${open ? "true" : "false"}"${nRow ? "" : " disabled"}>${nRow ? (open ? "접기" : `더보기 ${nRow}건`) : "지출 없음"}</button><button class="x" data-bdel="${b.id}" aria-label="${esc(b.cat)} 항목 삭제">×</button></div>${det}</div>`; }).join("");
+      <div class="foot"><div class="fl">${b.fixed ? `<label class="chk${b.paid ? " on" : ""}"><input type="checkbox" data-paid="${b.id}"${b.paid ? " checked" : ""}><span>${b.paid ? (b.owner ? "결제 완료 · " + esc(ownTxt) : "결제 완료 · 공용 반반") : (b.owner ? "결제 완료 (" + esc(ownTxt) + ")" : "결제 완료 (공용 반반)")}</span></label>` : `<span class="pct">${a ? (p * 100).toFixed(0) + "% 사용" : (s ? "예산 없음 · " + won(s) + " 씀" : "예산 없음")}</span><span class="st"><i style="background:${over ? "var(--warn)" : "var(--ok)"}"></i>${over ? "초과" : "여유"}</span>`}</div><div class="fr"><button class="moreb${open ? " on" : ""}" data-catmore="${esc(b.id)}" aria-expanded="${open ? "true" : "false"}"${nRow ? "" : " disabled"}>${nRow ? (open ? "접기" : `더보기 ${nRow}건`) : "지출 없음"}</button><button class="x" data-bdel="${b.id}" aria-label="${esc(b.cat)} 항목 삭제">×</button></div></div>${det}</div>`; }).join("");
   }
-  const sw = bTab === "pack" ? "" : `<div class="seg2" id="me-sw" style="margin-bottom:12px"><button data-me="a" class="${me === "a" ? "on" : ""}">${esc(L.A)}</button><button data-me="b" class="${me === "b" ? "on" : ""}">${esc(L.B)}</button></div>`;
+  // 항목별에서는 두 사람이 '공용 몫 + 자기 개인'으로 합산된 금액을 본다는 걸 버튼에 붙여 준다.
+  const swN = n => bTab === "cats" ? `${esc(n)}<em>공용+개인</em>` : esc(n);
+  const sw = bTab === "pack" ? "" : `<div class="seg2" id="me-sw" style="margin-bottom:12px"><button data-me="a" class="${me === "a" ? "on" : ""}">${swN(L.A)}</button><button data-me="b" class="${me === "b" ? "on" : ""}">${swN(L.B)}</button></div>`;
   return `<h2>${bTab === "pack" ? "여행 전 준비물" : "예산 관리"}</h2>${sw}<div class="tabs" id="tabs"><span class="ind"></span><button data-btab="add" class="${bTab === "add" ? "on" : ""}">기록</button><button data-btab="list" class="${bTab === "list" ? "on" : ""}">내역·정산</button><button data-btab="cats" class="${bTab === "cats" ? "on" : ""}">항목별</button><button data-btab="pack" class="${bTab === "pack" ? "on" : ""}">준비물</button></div><div id="tb">${body}</div>`;
 }
 /* ---------- receipt OCR ---------- */
@@ -1137,8 +1153,7 @@ document.addEventListener("click", e => {
   if (t.id === "memoSave") { S.days[cur].note = $("#memo").value; return save("메모를 저장했습니다"); }
   if (d.who) { $$("#x-who button").forEach(b => b.classList.toggle("on", b === t)); return syncWho(); }
   if (d.kind) { $$("#x-kind button").forEach(b => b.classList.toggle("on", b === t)); return; }
-  if (d.cscope) { catScope = d.cscope === "a" || d.cscope === "b" || d.cscope === "shared" ? d.cscope : "mine"; return drawMain(); }
-  // 더보기를 눌러도 지금 고른 범위(catScope)와 사람(me)은 그대로 둔다. 버튼이 손가락 밑에 그대로 있게 스크롤만 맞춰 준다.
+  // 더보기를 눌러도 고른 사람(me)과 탭은 그대로 둔다. 버튼이 손가락 밑에 그대로 있게 스크롤만 맞춰 준다.
   if (d.catmore) { const id = d.catmore, pane = $("#scroll"), y0 = pane.scrollTop, b0 = t.getBoundingClientRect().top; if (catOpen.has(id)) catOpen.delete(id); else catOpen.add(id); drawMain(); const nb = document.querySelector(`[data-catmore="${id}"]`); pane.scrollTop = nb ? y0 + (nb.getBoundingClientRect().top - b0) : y0; return; }
   if (d.lf) { listF = d.lf; return drawMain(); }
   if (d.exed) { editEx = d.exed; if (view !== "budget" || bTab !== "list") { view = "budget"; bTab = "list"; } drawHero(); drawMain(); const f = $("[data-exform]"); if (f) f.scrollIntoView({block: "center", behavior: RM ? "auto" : "smooth"}); return; }
