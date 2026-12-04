@@ -1,5 +1,5 @@
 const SEED = {
-  v: 2, rate: 8.6638, total: 4015000, nameA: "동엽", nameB: "화영",
+  v: 2, rate: 8.23, total: 4015000, nameA: "동엽", nameB: "화영",
   days: [
     {id:"d1", date:"2026-11-29", wd:"일요일", region:"하카타", scene:"flight", hotel:"도요 호텔", room:"더블룸, 2박 중 첫날", note:"", items:[
       ["06:10","인천공항 출발","아시아나 OZ132", P("인천국제공항 제2여객터미널","Incheon International Airport Terminal 2")],

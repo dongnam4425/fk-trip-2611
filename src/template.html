@@ -226,6 +226,8 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.55}
 .cdet .cx{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;font-size:12.5px;color:var(--sub);border-bottom:1px dotted var(--line)}
 .cdet .cx:last-child{border-bottom:0}
 .cdet .cx b{color:var(--ink);font-weight:600;white-space:nowrap;font:600 13px "Inter",sans-serif}
+.cdet .cx.tot{border-bottom:0;border-top:1px dashed var(--line);margin-top:2px;padding-top:8px;color:var(--ink)}
+.cdet .cx.tot b{font-size:14px}
 .moreb{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;min-height:28px;white-space:nowrap}
 .moreb.on{color:var(--sky);border-color:var(--sky2);background:#f2f7ff}
 .moreb:disabled{opacity:.5}
@@ -379,6 +381,8 @@ function mergeSeed(old) {
   const r = Object.assign({}, old), hid = new Set(old.hidden || []);
   r.hidden = [...hid]; r.rev = SEED.rev;
   r.nameA = r.nameA || SEED.nameA; r.nameB = r.nameB || SEED.nameB;
+  // 예전 기본 환율(8.6638)이 저장된 기기는 실제 적용 환율(8.23)로 한 번 갱신한다.
+  if (r.rate === 8.6638) r.rate = SEED.rate;
   r.days = clone(SEED.days).map(d => {
     const od = (old.days || []).find(x => x.id === d.id);
     d.items = d.items.filter(i => !hid.has(i.id));
@@ -427,6 +431,8 @@ function mergeSeed(old) {
 }
 let merged = false;
 try { const l = localStorage.getItem("fk4"); S = l ? JSON.parse(l) : null; if (!S || S.v !== 2) S = clone(SEED); else if (S.rev !== SEED.rev) { S = mergeSeed(S); merged = true; } } catch (e) { S = clone(SEED); }
+// 예전 기본 환율(8.6638)이 남은 기기는 실제 적용 환율(8.23)로 한 번 갱신한다 (백업 불러오기 등으로 되돌아온 경우 포함).
+if (S.rate === 8.6638) { S.rate = 8.23; try { localStorage.setItem("fk4", JSON.stringify(S)); } catch (e) {} }
 // 예전 11/29 임시 기본 지출(e1~e3)은 실제 기록으로 대체됐다. 이미 새 기본값으로 병합된 기기에도 남지 않게 열 때마다 걷어낸다.
 if (Array.isArray(S.expenses) && S.expenses.some(e => e && /^e[123]$/.test(String(e.id)))) {
   S.expenses = S.expenses.filter(e => !(e && /^e[123]$/.test(String(e.id))));
@@ -713,11 +719,14 @@ function budgetMain() {
       <label class="lbl">누구 것인가요</label><div class="seg2" id="bi-who"><button data-bwho="c" class="on">공용 (반반)</button><button data-bwho="a">${esc(L.A)}만</button><button data-bwho="b">${esc(L.B)}만</button></div>
       <button class="btn" id="bi-add" style="width:100%;margin-top:12px">항목 추가</button></div>`
       + S.budget.map(b => { const s = pSpent(me, b), a = pBud(me, b), p = a ? s / a : 0, over = s > a, pct = a ? Math.min(100, p * 100) : (s ? 100 : 0), ownTxt = b.owner ? own(b.owner) : "";
-      // 항목별 '더보기': 그 카테고리에 들어간 지출을 날짜·항목명·결제자·공동/개인·금액으로 펼쳐 보여준다.
-      const exs = S.expenses.filter(e => e.cat === b.id).sort((x, y) => S.days.findIndex(d => d.id === x.day) - S.days.findIndex(d => d.id === y.day));
+      // 항목별 '더보기': 위 금액(pSpent)과 같은 기준으로 고른 사람(me) 몫에 해당하는 지출만 펼친다.
+      // 공동은 반씩 들어가니 전체 금액과 내 몫(절반)을 같이, 개인은 그 사람 것만 전액 보여준다.
+      const mineE = e => kindOf(e) === "shared" || (kindOf(e) === "personal" && (e.who === "b" ? "b" : "a") === me);
+      const exs = S.expenses.filter(e => e.cat === b.id && !e.cash && mineE(e)).sort((x, y) => S.days.findIndex(d => d.id === x.day) - S.days.findIndex(d => d.id === y.day));
       const open = catOpen.has(b.id);
       const det = open && exs.length ? `<div class="cdet">${exs.map(e => { const d = S.days.find(x => x.id === e.day), k = kindOf(e);
-        return `<div class="cx"><span>${d ? `${+d.date.slice(5, 7)}/${+d.date.slice(8)}` : ""} · ${esc(e.memo || b.cat)} · ${e.who === "b" ? esc(L.B) : e.who === "c" ? "공용" : esc(L.A)} · ${e.cash ? "출금" : k === "shared" ? "공동" : "개인"}</span><b>${e.cur === "JPY" ? "¥" + e.amount.toLocaleString() : won(e.amount)}</b></div>`; }).join("")}</div>` : "";
+        const amtTxt = x => x.cur === "JPY" ? yen(x.amount) : won0(x.amount);
+        return `<div class="cx"><span>${d ? `${+d.date.slice(5, 7)}/${+d.date.slice(8)}` : ""} · ${esc(e.memo || b.cat)} · ${e.who === "b" ? esc(L.B) : e.who === "c" ? "공용" : esc(L.A)} · ${k === "shared" ? "공동" : "개인"}</span><b>${k === "shared" ? `총 ${amtTxt(e)} · 내 몫 ${amtTxt({cur: e.cur, amount: e.amount / 2})}` : amtTxt(e)}</b></div>`; }).join("")}<div class="cx tot"><span>합계 내 몫</span><b>${won(s)}</b></div></div>` : "";
       return `<div class="card"><div class="ch"><div><b>${esc(b.cat)}${b.owner ? ` <span style="font-size:11.5px;font-weight:600;color:var(--sub)">${esc(ownTxt)}</span>` : ""}</b><small>예산 <input class="bamt" data-pb="${b.id}" inputmode="decimal" aria-label="${esc(b.cat)} 예산(만원)" value="${manNum(a)}">만원</small></div><span class="t">${manNum(s)}<span style="font-size:14px;margin-left:2px">만원</span></span></div>
       <div class="gauge"><i style="width:${pct.toFixed(1)}%"></i><u style="left:${pct.toFixed(1)}%"></u></div><div class="scale"><span>0</span><span>${won(a)}</span></div>
       <div class="foot">${b.fixed ? `<label class="chk${b.paid ? " on" : ""}"><input type="checkbox" data-paid="${b.id}"${b.paid ? " checked" : ""}><span>${b.paid ? "결제 완료 · 반영됨" : b.owner ? "결제 완료 (" + esc(ownTxt) + ")" : "결제 완료 (공용으로 반반)"}</span></label>` : `<span>${a ? (p * 100).toFixed(0) + "% 사용" : (s ? "예산 없음 · " + won(s) + " 씀" : "예산 없음")}</span>`}<span class="st"><i style="background:${over ? "var(--warn)" : "var(--ok)"}"></i>${over ? "초과" : "여유"}</span><button class="moreb${open ? " on" : ""}" data-catmore="${esc(b.id)}" aria-expanded="${open ? "true" : "false"}"${exs.length ? "" : " disabled"}>${exs.length ? (open ? "접기" : `더보기 ${exs.length}건`) : "지출 없음"}</button><button class="x" data-bdel="${b.id}" aria-label="${esc(b.cat)} 항목 삭제">×</button></div>${det}</div>`; }).join("");
