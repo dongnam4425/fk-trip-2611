@@ -453,6 +453,9 @@ if (merged) { persist(); setTimeout(() => toast("새로 올라온 일정을 받�
 let listF = "all";
 // 항목별 탭에서 '더보기'로 펼쳐 둔 항목 id — 다시 그려도 펼침이 유지된다.
 const catOpen = new Set();
+// 항목별 탭에서 보는 범위 — "mine"(내 몫: 개인 + 공동 절반) / "a"(동엽 개인) / "b"(화영 개인) / "shared"(공용).
+// 더보기·사람 전환을 눌러도 이 값을 그대로 두고 화면만 다시 그린다(공용으로 튀지 않게).
+let catScope = "mine";
 let cur = 0, view = "plan", tab = "list", bTab = "list", mapFocus = null, undo = null, edit = null, pendImg = null, lastLeft = null, editEx = null;
 // 결제 완료(paid)는 본문(fk4)과 따로 작은 키(fk4-paid)에도 적어 둔다.
 // 본문이 커서 저장에 실패하거나 다른 탭이 옛 본문을 덮어써도 결제 완료 표시는 남는다.
@@ -715,24 +718,43 @@ function budgetMain() {
       <p class="sv" style="margin-top:10px">체크한 상태는 이 휴대폰에 저장돼요. 목록이 새로 올라와도 체크는 그대로 남아요.</p>`;
   }
   else { const fx = S.budget.filter(b => b.fixed), pd = fx.filter(b => b.paid), own = o => o === "a" ? L.A + "만" : L.B + "만";
+    // 항목별 보기 범위: 내 몫(개인+공동 절반) / 한 사람 개인 / 공용. 카드 금액과 '더보기'가 같은 범위를 쓴다.
+    const sc = catScope, scP = sc === "a" ? "a" : sc === "b" ? "b" : me, scN = scP === "b" ? L.B : L.A;
+    const payerP = e => (e.who === "b" ? "b" : "a");
+    // 한 사람이 개인으로 쓴 돈만 (그 사람 이름의 결제 완료 고정 예산 포함, 공동 몫은 빼고).
+    const persAmt = (p, b) => S.expenses.filter(e => e.cat === b.id && !e.cash && kindOf(e) === "personal" && payerP(e) === p).reduce((a, e) => a + krw(e), 0) + (b.fixed && b.paid && b.owner === p ? b.amt : 0);
+    // 공용으로 나간 돈 전체(반씩 나누기 전, 결제 완료된 공용 고정 예산 포함).
+    const sharAmt = b => S.expenses.filter(e => e.cat === b.id && !e.cash && kindOf(e) === "shared").reduce((a, e) => a + krw(e), 0) + (b.fixed && b.paid && !b.owner ? b.amt : 0);
+    const catAmt = b => sc === "shared" ? sharAmt(b) : sc === "mine" ? pSpent(scP, b) : persAmt(scP, b);
+    const catBud = b => sc === "shared" ? b.amt : pBud(scP, b);
+    const scTot = S.budget.reduce((a, b) => a + catAmt(b), 0);
+    const scNote = sc === "mine" ? `${esc(scN)} 기준이에요. 공용은 반, 개인은 본인 것만 들어가요. 예산 숫자를 눌러 고칠 수 있어요.`
+      : sc === "shared" ? "공용으로 쓴 돈만 모았어요. 반씩 나눠 내니 1인 몫은 절반이에요."
+      : `${esc(josa(scN, "이", "가"))} 개인으로 쓴 돈만 모았어요. 공용으로 쓴 돈은 빠져 있어요.`;
+    const scSum = sc === "mine" ? `예산 합계 <b style="color:var(--ink)">${won(S.budget.reduce((a, b) => a + b.amt, 0))}</b> · 내 몫 <b style="color:var(--ink)">${won(pTotal(me))}</b>`
+      : sc === "shared" ? `공용 합계 <b style="color:var(--ink)">${won(scTot)}</b> · 반씩 나눠 1인 <b style="color:var(--ink)">${won(scTot / 2)}</b>`
+      : `${esc(scN)} 개인 합계 <b style="color:var(--ink)">${won(scTot)}</b>`;
     // 항목 추가: 이름 + 금액(원) + 누구 것인지(공용 반반 / 한 사람 몫) → 예산 합계·1인당 예산·히어로에 바로 합산된다.
-    body = `<p class="sv" style="margin:0 0 8px">${esc(me === "b" ? L.B : L.A)} 기준이에요. 공용은 반, 개인은 본인 것만 들어가요. 예산 숫자를 눌러 고칠 수 있어요.</p><p class="sv" style="margin:0 0 4px">예산 합계 <b style="color:var(--ink)">${won(S.budget.reduce((a, b) => a + b.amt, 0))}</b> · 내 몫 <b style="color:var(--ink)">${won(pTotal(me))}</b></p><p class="sv" style="margin:0 0 10px"><b style="color:var(--ink)">결제 완료 ${pd.length}/${fx.length}</b> · ${won(pd.reduce((a, b) => a + b.amt, 0))} 반영</p>`
+    body = `<div class="pills" id="cat-scope" role="group" aria-label="항목별 보기" style="margin:0 0 10px">${[["mine", "내 몫 (개인+공동)"], ["a", L.A + " 개인"], ["b", L.B + " 개인"], ["shared", "공용"]].map(o => `<button class="pill${sc === o[0] ? " on" : ""}" data-cscope="${o[0]}" aria-pressed="${sc === o[0] ? "true" : "false"}">${esc(o[1])}</button>`).join("")}</div><p class="sv" style="margin:0 0 8px">${scNote}</p><p class="sv" style="margin:0 0 4px">${scSum}</p><p class="sv" style="margin:0 0 10px"><b style="color:var(--ink)">결제 완료 ${pd.length}/${fx.length}</b> · ${won(pd.reduce((a, b) => a + b.amt, 0))} 반영</p>`
       + `<div class="card"><div class="ch"><div><b>항목 추가</b><small>예: 캐리어 / 100,000원 — 넣으면 합계와 1인당 예산에 바로 들어가요</small></div></div>
       <div class="row" style="margin-top:10px;flex-wrap:nowrap;gap:8px"><input class="in" id="bi-cat" placeholder="캐리어" aria-label="항목 이름" style="flex:1;min-width:0"><input class="in" id="bi-amt" inputmode="numeric" placeholder="100,000원" aria-label="금액(원)" style="flex:none;width:8.4em;text-align:right"></div>
       <label class="lbl">누구 것인가요</label><div class="seg2" id="bi-who"><button data-bwho="c" class="on">공용 (반반)</button><button data-bwho="a">${esc(L.A)}만</button><button data-bwho="b">${esc(L.B)}만</button></div>
       <button class="btn" id="bi-add" style="width:100%;margin-top:12px">항목 추가</button></div>`
-      + S.budget.map(b => { const s = pSpent(me, b), a = pBud(me, b), p = a ? s / a : 0, over = s > a, pct = a ? Math.min(100, p * 100) : (s ? 100 : 0), ownTxt = b.owner ? own(b.owner) : "";
-      // 항목별 '더보기': 위 금액(pSpent)과 같은 기준으로 고른 사람(me) 몫에 해당하는 지출만 펼친다.
-      // 공동은 반씩 들어가니 전체 금액과 내 몫(절반)을 같이, 개인은 그 사람 것만 전액 보여준다.
-      const mineE = e => kindOf(e) === "shared" || (kindOf(e) === "personal" && (e.who === "b" ? "b" : "a") === me);
-      const exs = S.expenses.filter(e => e.cat === b.id && !e.cash && mineE(e)).sort((x, y) => S.days.findIndex(d => d.id === x.day) - S.days.findIndex(d => d.id === y.day));
+      + S.budget.map(b => { const s = catAmt(b), a = catBud(b), p = a ? s / a : 0, over = s > a, pct = a ? Math.min(100, p * 100) : (s ? 100 : 0), ownTxt = b.owner ? own(b.owner) : "";
+      // 항목별 '더보기': 위 카드 금액과 똑같은 범위의 지출만 펼친다 — 개인 뷰에서는 그 사람 개인만, 공용 뷰에서는 공용만.
+      // 공동은 반씩 들어가니 내 몫 뷰에서만 전체 금액과 내 몫(절반)을 같이 보여준다.
+      const inSc = e => sc === "shared" ? kindOf(e) === "shared" : sc === "mine" ? (kindOf(e) === "shared" || (kindOf(e) === "personal" && payerP(e) === scP)) : (kindOf(e) === "personal" && payerP(e) === scP);
+      const exs = S.expenses.filter(e => e.cat === b.id && !e.cash && inSc(e)).sort((x, y) => S.days.findIndex(d => d.id === x.day) - S.days.findIndex(d => d.id === y.day));
+      const fixRow = !!(b.fixed && b.paid && (sc === "shared" ? !b.owner : sc === "mine" ? true : b.owner === scP)), nRow = exs.length + (fixRow ? 1 : 0);
       const open = catOpen.has(b.id);
-      const det = open && exs.length ? `<div class="cdet">${exs.map(e => { const d = S.days.find(x => x.id === e.day), k = kindOf(e);
+      const totLbl = sc === "shared" ? "합계 공용" : sc === "mine" ? "합계 내 몫" : `합계 ${esc(scN)} 개인`;
+      const det = open && nRow ? `<div class="cdet">${exs.map(e => { const d = S.days.find(x => x.id === e.day), k = kindOf(e);
         const amtTxt = x => x.cur === "JPY" ? yen(x.amount) : won(x.amount);
-        return `<div class="cx"><span>${d ? `${+d.date.slice(5, 7)}/${+d.date.slice(8)}` : ""} · ${esc(e.memo || b.cat)} · ${e.who === "b" ? esc(L.B) : e.who === "c" ? "공용" : esc(L.A)} · ${k === "shared" ? "공동" : "개인"}</span><b>${k === "shared" ? `총 ${amtTxt(e)} · 내 몫 ${amtTxt({cur: e.cur, amount: e.amount / 2})}` : amtTxt(e)}</b></div>`; }).join("")}${b.fixed && b.paid ? `<div class="cx"><span>예산 결제 완료 몫${b.owner ? "" : " (공동 반반)"}</span><b>${won(pFix(me, b))}</b></div>` : ""}<div class="cx tot"><span>합계 내 몫</span><b>${won(s)}</b></div></div>` : "";
-      return `<div class="card"><div class="ch"><div><b>${esc(b.cat)}${b.owner ? ` <span style="font-size:11.5px;font-weight:600;color:var(--sub)">${esc(ownTxt)}</span>` : ""}</b><small>예산 <input class="bamt" data-pb="${b.id}" inputmode="decimal" aria-label="${esc(b.cat)} 예산(만원)" value="${manNum(a)}">만원</small></div><span class="t">${manNum(s)}<span style="font-size:14px;margin-left:2px">만원</span></span></div>
+        const right = sc === "mine" && k === "shared" ? `총 ${amtTxt(e)} · 내 몫 ${amtTxt({cur: e.cur, amount: e.amount / 2})}` : amtTxt(e);
+        return `<div class="cx"><span>${d ? `${+d.date.slice(5, 7)}/${+d.date.slice(8)}` : ""} · ${esc(e.memo || b.cat)} · ${e.who === "b" ? esc(L.B) : e.who === "c" ? "공용" : esc(L.A)} · ${k === "shared" ? "공동" : "개인"}</span><b>${right}</b></div>`; }).join("")}${fixRow ? `<div class="cx"><span>예산 결제 완료${sc === "shared" ? " (공동 반반)" : sc === "mine" ? " 몫" + (b.owner ? "" : " (공동 반반)") : " (" + esc(ownTxt) + ")"}</span><b>${won(sc === "mine" ? pFix(scP, b) : b.amt)}</b></div>` : ""}<div class="cx tot"><span>${totLbl}</span><b>${won(s)}</b></div>${sc === "shared" ? `<div class="cx"><span>반씩 나눠 1인 몫</span><b>${won(s / 2)}</b></div>` : ""}</div>` : "";
+      return `<div class="card"><div class="ch"><div><b>${esc(b.cat)}${b.owner ? ` <span style="font-size:11.5px;font-weight:600;color:var(--sub)">${esc(ownTxt)}</span>` : ""}</b><small>${sc === "shared" ? `예산 ${won(b.amt)}` : `예산 <input class="bamt" data-pb="${b.id}" data-pbp="${scP}" inputmode="decimal" aria-label="${esc(b.cat)} 예산(만원)" value="${manNum(a)}">만원`}</small></div><span class="t">${manNum(s)}<span style="font-size:14px;margin-left:2px">만원</span></span></div>
       <div class="gauge"><i style="width:${pct.toFixed(1)}%"></i><u style="left:${pct.toFixed(1)}%"></u></div><div class="scale"><span>0</span><span>${won(a)}</span></div>
-      <div class="foot">${b.fixed ? `<label class="chk${b.paid ? " on" : ""}"><input type="checkbox" data-paid="${b.id}"${b.paid ? " checked" : ""}><span>${b.paid ? "결제 완료 · 반영됨" : b.owner ? "결제 완료 (" + esc(ownTxt) + ")" : "결제 완료 (공용으로 반반)"}</span></label>` : `<span>${a ? (p * 100).toFixed(0) + "% 사용" : (s ? "예산 없음 · " + won(s) + " 씀" : "예산 없음")}</span>`}<span class="st"><i style="background:${over ? "var(--warn)" : "var(--ok)"}"></i>${over ? "초과" : "여유"}</span><button class="moreb${open ? " on" : ""}" data-catmore="${esc(b.id)}" aria-expanded="${open ? "true" : "false"}"${exs.length ? "" : " disabled"}>${exs.length ? (open ? "접기" : `더보기 ${exs.length}건`) : "지출 없음"}</button><button class="x" data-bdel="${b.id}" aria-label="${esc(b.cat)} 항목 삭제">×</button></div>${det}</div>`; }).join("");
+      <div class="foot">${b.fixed ? `<label class="chk${b.paid ? " on" : ""}"><input type="checkbox" data-paid="${b.id}"${b.paid ? " checked" : ""}><span>${b.paid ? "결제 완료 · 반영됨" : b.owner ? "결제 완료 (" + esc(ownTxt) + ")" : "결제 완료 (공용으로 반반)"}</span></label>` : `<span>${a ? (p * 100).toFixed(0) + "% 사용" : (s ? "예산 없음 · " + won(s) + " 씀" : "예산 없음")}</span>`}<span class="st"><i style="background:${over ? "var(--warn)" : "var(--ok)"}"></i>${over ? "초과" : "여유"}</span><button class="moreb${open ? " on" : ""}" data-catmore="${esc(b.id)}" aria-expanded="${open ? "true" : "false"}"${nRow ? "" : " disabled"}>${nRow ? (open ? "접기" : `더보기 ${nRow}건`) : "지출 없음"}</button><button class="x" data-bdel="${b.id}" aria-label="${esc(b.cat)} 항목 삭제">×</button></div>${det}</div>`; }).join("");
   }
   const sw = bTab === "pack" ? "" : `<div class="seg2" id="me-sw" style="margin-bottom:12px"><button data-me="a" class="${me === "a" ? "on" : ""}">${esc(L.A)}</button><button data-me="b" class="${me === "b" ? "on" : ""}">${esc(L.B)}</button></div>`;
   return `<h2>${bTab === "pack" ? "여행 전 준비물" : "예산 관리"}</h2>${sw}<div class="tabs" id="tabs"><span class="ind"></span><button data-btab="add" class="${bTab === "add" ? "on" : ""}">기록</button><button data-btab="list" class="${bTab === "list" ? "on" : ""}">내역·정산</button><button data-btab="cats" class="${bTab === "cats" ? "on" : ""}">항목별</button><button data-btab="pack" class="${bTab === "pack" ? "on" : ""}">준비물</button></div><div id="tb">${body}</div>`;
@@ -944,7 +966,9 @@ document.addEventListener("click", e => {
   if (t.id === "memoSave") { S.days[cur].note = $("#memo").value; return save("메모를 저장했습니다"); }
   if (d.who) { $$("#x-who button").forEach(b => b.classList.toggle("on", b === t)); return syncWho(); }
   if (d.kind) { $$("#x-kind button").forEach(b => b.classList.toggle("on", b === t)); return; }
-  if (d.catmore) { const id = d.catmore; if (catOpen.has(id)) catOpen.delete(id); else catOpen.add(id); return drawMain(); }
+  if (d.cscope) { catScope = d.cscope === "a" || d.cscope === "b" || d.cscope === "shared" ? d.cscope : "mine"; return drawMain(); }
+  // 더보기를 눌러도 지금 고른 범위(catScope)와 사람(me)은 그대로 둔다. 버튼이 손가락 밑에 그대로 있게 스크롤만 맞춰 준다.
+  if (d.catmore) { const id = d.catmore, pane = $("#scroll"), y0 = pane.scrollTop, b0 = t.getBoundingClientRect().top; if (catOpen.has(id)) catOpen.delete(id); else catOpen.add(id); drawMain(); const nb = document.querySelector(`[data-catmore="${id}"]`); pane.scrollTop = nb ? y0 + (nb.getBoundingClientRect().top - b0) : y0; return; }
   if (d.lf) { listF = d.lf; return drawMain(); }
   if (d.exed) { editEx = d.exed; if (view !== "budget" || bTab !== "list") { view = "budget"; bTab = "list"; } drawHero(); drawMain(); const f = $("[data-exform]"); if (f) f.scrollIntoView({block: "center", behavior: RM ? "auto" : "smooth"}); return; }
   if (d.excancel) { editEx = null; return drawMain(); }
@@ -1008,7 +1032,7 @@ document.addEventListener("change", async e => {
 });
 const grow = el => { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
 let pvT; document.addEventListener("input", e => { if (e.target.classList && e.target.classList.contains("note")) grow(e.target); if (e.target.id === "f-name") { clearTimeout(pvT); pvT = setTimeout(() => { if (!pendImg) prev(""); }, 650); } });
-document.addEventListener("change", e => { const t = e.target; if (!t.dataset || !t.dataset.pb) return; const v = parseFloat(t.value.replace(/[^\d.]/g, "")); if (!(v >= 0)) { drawMain(); return toast("숫자만 넣어주세요"); } S.pb = S.pb || {}; S.pb[me] = S.pb[me] || {}; S.pb[me][t.dataset.pb] = Math.round(v * 10000); drawAll(); save("예산을 고쳤습니다"); });
+document.addEventListener("change", e => { const t = e.target; if (!t.dataset || !t.dataset.pb) return; const v = parseFloat(t.value.replace(/[^\d.]/g, "")); if (!(v >= 0)) { drawMain(); return toast("숫자만 넣어주세요"); } const p = t.dataset.pbp === "a" || t.dataset.pbp === "b" ? t.dataset.pbp : me; S.pb = S.pb || {}; S.pb[p] = S.pb[p] || {}; S.pb[p][t.dataset.pb] = Math.round(v * 10000); drawAll(); save("예산을 고쳤습니다"); });
 document.addEventListener("input", e => { const a = e.target; if (a.id !== "ag-in") return; a.style.height = ""; a.style.height = Math.min(120, a.scrollHeight + 2) + "px"; a.style.overflowY = a.scrollHeight > 120 ? "auto" : "hidden"; });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ag-in" && !e.shiftKey) { e.preventDefault(); return runAgent(); } if (e.key === "Escape") { closeAgent(); return closeSheet(); } if (view === "plan" && sY >= 1 && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { if (e.key === "ArrowRight") goDay(cur + 1); if (e.key === "ArrowLeft") goDay(cur - 1); } });
 $("#scrim").addEventListener("click", () => { closeSheet(); closeAgent(); });
