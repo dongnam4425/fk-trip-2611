@@ -53,7 +53,8 @@ const SEED = {
   // 여행 중 쓴 돈. 여기 넣은 지출은 앱을 열 때 휴대폰 기록에 자동으로 합쳐진다(같은 id는 다시 넣지 않음).
   // 앱에서 지운 기본 지출은 expHidden에 id가 남아 다시 들어오지 않는다.
   // 11/29~12/04 두 사람이 실제로 낸 돈. cash:true 는 ATM 현금 출금 — 쓸 때 지출로 다시 잡히므로 합계·정산에서 빠진다.
-  // kind shared 는 둘이 반반, personal 은 낸 사람 몫. 정산 차액은 엔화 기록만으로 계산한다(원화로 낸 e4·e5는 제외).
+  // kind shared 는 둘이 반반, personal 은 낸 사람 몫. 정산 차액은 엔화 기록으로 계산하고, 원화로 낸 공동 지출(e76 캐리어 추가요금)은
+  // 100엔=823원으로 환산해 따로 더한다(원화로 낸 개인 지출 e4·e5는 정산에서 제외).
   expenses: [
     {id:"e4", cat:"b8", day:"d1", amount:49650, cur:"KRW", memo:"인천공항 면세점", kind:"personal", who:"a"},
     {id:"e5", cat:"b5", day:"d1", amount:38600, cur:"KRW", memo:"인천공항 쉐이크쉑 버거", kind:"personal", who:"a"},
@@ -126,7 +127,14 @@ const SEED = {
     {id:"e72", cat:"b9", day:"d5", amount:1290, cur:"JPY", memo:"GU", kind:"personal", who:"b"},
     {id:"e73", cat:"b9", day:"d5", amount:15000, cur:"JPY", memo:"PLST", kind:"personal", who:"b"},
     {id:"e74", cat:"b8", day:"d5", amount:10837, cur:"JPY", memo:"돈키호테", kind:"shared", who:"b"},
-    {id:"e75", cat:"b12", day:"d6", amount:10000, cur:"JPY", memo:"세븐일레븐 ATM 출금", kind:"personal", who:"b", cash:true}
+    {id:"e75", cat:"b12", day:"d6", amount:10000, cur:"JPY", memo:"세븐일레븐 ATM 출금", kind:"personal", who:"b", cash:true},
+    {id:"e76", cat:"b1", day:"d6", amount:40000, cur:"KRW", memo:"캐리어 추가요금 (공동)", kind:"shared", who:"b"},
+    {id:"e77", cat:"b7", day:"d6", amount:2000, cur:"JPY", memo:"관광·체험 현금 지출", kind:"shared", who:"a"},
+    {id:"e81", cat:"b7", day:"d5", amount:3000, cur:"JPY", memo:"나카스 리버크루즈 (21:30)", kind:"shared", who:"a"},
+    // 원화로 따로 낸 동엽 개인 지출 — real:true 는 동엽 원화 실부담에 더하는 건(면세점·쉐이크쇅 e4·e5는 빼뭈다).
+    {id:"e78", cat:"b6", day:"d6", amount:20000, cur:"KRW", memo:"교통비 현금 사용", kind:"personal", who:"a", real:true},
+    {id:"e79", cat:"b6", day:"d6", amount:34000, cur:"KRW", memo:"왕복 공항버스 (한국)", kind:"personal", who:"a", real:true},
+    {id:"e80", cat:"b6", day:"d6", amount:5000, cur:"KRW", memo:"택시", kind:"personal", who:"a", real:true}
   ],
   todos: [
     // done: true는 앱을 열 때 휴대폰 쪽 항목에도 그대로 반영된다(mergeSeed). 이미 체크된 항목은 그대로 둔다.
