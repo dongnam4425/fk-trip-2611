@@ -162,12 +162,13 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.55}
 .cur button{border:0;background:none;border-radius:999px;min-width:42px;min-height:38px;font-weight:600}
 .cur button.on{background:var(--ink);color:#fff}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ex>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ex:last-child{border-bottom:0}
 .exi{border-bottom:1px solid var(--line);padding:0}
 .exi:last-child{border-bottom:0}
 .exi .ex{border-bottom:0;padding:11px 0 3px}
-.ab{display:flex;align-items:center;gap:2px}
-.eb{border:0;background:none;color:var(--sub);font-size:12px;font-weight:600;padding:0 4px;min-height:36px}
+.ab{display:flex;align-items:center;gap:0;flex:none}
+.eb{border:0;background:none;color:var(--sub);font-size:12px;font-weight:600;padding:0 3px;min-height:36px}
 .eb:active{color:var(--ink)}
 .stline{display:flex;align-items:center;gap:8px;padding:0 0 8px}
 .settlebtn{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;min-height:28px}
@@ -177,7 +178,7 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.55}
 .exform .lbl{margin-top:10px}
 .exform .lbl:first-child{margin-top:0}
 .ex b{font:500 15px "Inter",sans-serif;white-space:nowrap}
-.ex small{display:block;color:var(--sub);font-size:12.5px}
+.ex small{display:block;color:var(--sub);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .x{border:0;background:none;color:var(--sub);min-width:36px;min-height:36px;font-size:18px}
 .bamt{width:4.4em;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-size:13px;min-height:28px;text-align:right;background:#fff;margin:0 2px}
 .sheet.chat{height:88%;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
@@ -211,7 +212,7 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.55}
 .agi .t{font:500 16px "Inter",sans-serif}.agi b{display:block;font-weight:600}.agi small{color:var(--sub);font-size:12.5px}
 .seg2{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg2 button{flex:1;border:0;background:none;border-radius:999px;min-height:40px;font-weight:500;font-size:14px;color:var(--sub);white-space:nowrap;padding:0 6px}
-.seg2 button em{font-style:normal;font-size:10.5px;font-weight:500;opacity:.62;margin-left:4px}
+.seg2 button em{font-style:normal;font-size:10.5px;font-weight:500;opacity:.62;margin-left:6px}
 .seg2 button.on{background:var(--ink);color:#fff}
 .rc{padding:6px}
 .rcbtn{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#3b7be0,#8fb6ef);color:#fff;cursor:pointer}
@@ -722,7 +723,7 @@ function budgetMain() {
       ${L.settled > 0 ? `<p class="sv">정산 완료한 공동 지출 ${won(L.settled)}은 차액에서 빠졌어요 (쓴 돈에는 그대로 남아요)</p>` : ""}
       ${amt >= 1 && unset.length ? `<button class="btn" id="settle-all" style="width:100%;margin-top:12px">정산 완료로 표시</button>` : ""}</div>
       <div class="filters">${[["all", "전체"], ["shared", "공용"], ["personal", "개인"], ["cash", "출금"]].map(f => `<button class="pill${listF === f[0] ? " on" : ""}" data-lf="${f[0]}">${f[1]}</button>`).join("")}</div>
-      <div class="card" style="padding:4px 16px">${S.expenses.slice().reverse().filter(e => listF === "all" || (listF === "cash" ? !!e.cash : !e.cash && kindOf(e) === listF)).map(e => { const b = S.budget.find(x => x.id === e.cat) || (e.cash ? {cat: "현금 출금"} : null), d = S.days.find(x => x.id === e.day), k = kindOf(e), st = k === "shared" && e.who !== "c" && !e.cash; return `<div class="exi${e.settled && st ? " set" : ""}"><div class="ex"><span>${e.cash ? '<span class="tag cash">출금</span>' : `<span class="tag ${k}">${k === "shared" ? "공용" : "개인"}</span>`}${esc(e.memo || (b ? b.cat : ""))}<small>${esc([d ? +d.date.slice(5, 7) + "/" + +d.date.slice(8) : "", b ? b.cat : "", (e.who === "b" ? L.B : e.who === "c" ? "공용" : L.A) + " 결제"].filter(Boolean).join(" · "))}${e.cash ? " · 합계 제외" : ""}</small></span><b>${e.cur === "JPY" ? "¥" + e.amount.toLocaleString() : won(e.amount)}</b><span class="ab"><button class="eb" data-exed="${esc(e.id)}" aria-label="${esc(e.memo || "지출")} 수정">수정</button><button class="x" data-dx="${esc(e.id)}" aria-label="지출 삭제">×</button></span></div>${st ? `<div class="stline"><button class="settlebtn${e.settled ? " on" : ""}" data-exsettle="${esc(e.id)}" aria-pressed="${e.settled ? "true" : "false"}">${e.settled ? "정산완료 ✓" : "미정산"}</button></div>` : ""}${editEx === e.id ? exForm(e) : ""}</div>`; }).join("") || '<p class="empty">아직 기록이 없어요. 기록 탭에서 영수증을 올려보세요.</p>'}</div>
+      <div class="card" style="padding:4px 16px">${S.expenses.slice().reverse().filter(e => listF === "all" || (listF === "cash" ? !!e.cash : !e.cash && kindOf(e) === listF)).map(e => { const b = S.budget.find(x => x.id === e.cat) || (e.cash ? {cat: "현금 출금"} : null), d = S.days.find(x => x.id === e.day), k = kindOf(e), st = k === "shared" && e.who !== "c" && !e.cash; return `<div class="exi${e.settled && st ? " set" : ""}"><div class="ex"><span>${e.cash ? '<span class="tag cash">출금</span>' : `<span class="tag ${k}">${k === "shared" ? "공용" : "개인"}</span>`}${esc(e.memo || (b ? b.cat : ""))}<small>${esc([d ? +d.date.slice(5, 7) + "/" + +d.date.slice(8) : "", (e.who === "b" ? L.B : e.who === "c" ? "공용" : L.A) + " 결제", b ? b.cat : ""].filter(Boolean).join(" · "))}${e.cash ? " · 합계 제외" : ""}</small></span><b>${e.cur === "JPY" ? "¥" + e.amount.toLocaleString() : won(e.amount)}</b><span class="ab"><button class="eb" data-exed="${esc(e.id)}" aria-label="${esc(e.memo || "지출")} 수정">수정</button><button class="x" data-dx="${esc(e.id)}" aria-label="지출 삭제">×</button></span></div>${st ? `<div class="stline"><button class="settlebtn${e.settled ? " on" : ""}" data-exsettle="${esc(e.id)}" aria-pressed="${e.settled ? "true" : "false"}">${e.settled ? "정산완료 ✓" : "미정산"}</button></div>` : ""}${editEx === e.id ? exForm(e) : ""}</div>`; }).join("") || '<p class="empty">아직 기록이 없어요. 기록 탭에서 영수증을 올려보세요.</p>'}</div>
       <div class="card"><b style="font-size:15px">둘이 같이 쓰기</b><p class="sv" style="margin-top:4px">각자 기록한 뒤 "내 기록 보내기"로 복사해 카톡으로 보내고, 받은 쪽은 "받은 기록 합치기"에 붙여넣으면 겹치지 않게 합쳐져요. 내가 정한 예산도 같이 가요.</p><div class="row" style="justify-content:flex-start"><button class="btn soft" id="sync-out">내 기록 보내기</button><button class="btn soft" id="sync-in">받은 기록 합치기</button></div><textarea class="in" id="sync-box" placeholder="받은 기록을 여기에 붙여넣고 다시 '받은 기록 합치기'를 누르세요" style="display:none;min-height:80px;margin-top:10px;font-size:12px"></textarea></div>`;
   }
   else if (bTab === "pack") {
