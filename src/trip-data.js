@@ -148,7 +148,18 @@ const SEED = {
     {id:"e89", cat:"b5", day:"d6", amount:6630, cur:"JPY", memo:"우오츄", kind:"personal", who:"a"},
     {id:"e90", cat:"b8", day:"d6", amount:2240, cur:"JPY", memo:"포켓몬 카드", kind:"personal", who:"a"},
     {id:"e91", cat:"b8", day:"d6", amount:3000, cur:"JPY", memo:"오리파 (동엽 대신 결제)", kind:"personal", who:"b", paidBy:"a"},
-    {id:"e92", cat:"b8", day:"d6", amount:50000, cur:"KRW", memo:"면세점 (동엽 대신 결제)", kind:"personal", who:"b", paidBy:"a"}
+    {id:"e92", cat:"b8", day:"d6", amount:50000, cur:"KRW", memo:"면세점 (동엽 대신 결제)", kind:"personal", who:"b", paidBy:"a"},
+    // 12/04 화영이 낸 지출 10건 (모두 엔화). 공용은 반반, 개인은 화영 몫.
+    {id:"e93", cat:"b8", day:"d6", amount:2530, cur:"JPY", memo:"지영이 피규어 선물", kind:"personal", who:"b"},
+    {id:"e94", cat:"b8", day:"d6", amount:3000, cur:"JPY", memo:"복권", kind:"personal", who:"b"},
+    {id:"e95", cat:"b5", day:"d6", amount:2200, cur:"JPY", memo:"아임도넛", kind:"shared", who:"b"},
+    {id:"e96", cat:"b8", day:"d6", amount:5951, cur:"JPY", memo:"인큐브 치이카와 굿즈", kind:"personal", who:"b"},
+    {id:"e97", cat:"b8", day:"d6", amount:5580, cur:"JPY", memo:"팬텀 PSA 10", kind:"personal", who:"b"},
+    {id:"e98", cat:"b6", day:"d6", amount:2640, cur:"JPY", memo:"택시", kind:"shared", who:"b"},
+    {id:"e99", cat:"b8", day:"d6", amount:5482, cur:"JPY", memo:"치이카와 굿즈", kind:"personal", who:"b"},
+    {id:"e100", cat:"b5", day:"d6", amount:6284, cur:"JPY", memo:"세븐일레븐", kind:"shared", who:"b"},
+    {id:"e101", cat:"b5", day:"d6", amount:9900, cur:"JPY", memo:"라쿠텐치", kind:"shared", who:"b"},
+    {id:"e102", cat:"b5", day:"d6", amount:600, cur:"JPY", memo:"교자 만두", kind:"shared", who:"b"}
   ],
   todos: [
     // done: true는 앱을 열 때 휴대폰 쪽 항목에도 그대로 반영된다(mergeSeed). 이미 체크된 항목은 그대로 둔다.
