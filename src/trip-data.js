@@ -55,6 +55,8 @@ const SEED = {
   // 11/29~12/04 두 사람이 실제로 낸 돈. cash:true 는 ATM 현금 출금 — 쓸 때 지출로 다시 잡히므로 합계·정산에서 빠진다.
   // kind shared 는 둘이 반반, personal 은 낸 사람 몫. 정산 차액은 엔화 기록으로 계산하고, 원화로 낸 공동 지출(e76 캐리어 추가요금)은
   // 100엔=823원으로 환산해 따로 더한다(원화로 낸 개인 지출 e4·e5는 정산에서 제외).
+  // personal 에 paidBy(다른 사람 몫을 대신 결제)를 달면 쓴 돈은 who(사용한 사람) 몫으로 들어가고,
+  // 정산에서는 그 금액만큼 paidBy(결제한 사람)가 받는다. 정산 완료(settled)하면 차액에서 빠진다.
   expenses: [
     {id:"e4", cat:"b8", day:"d1", amount:49650, cur:"KRW", memo:"인천공항 면세점", kind:"personal", who:"a"},
     {id:"e5", cat:"b5", day:"d1", amount:38600, cur:"KRW", memo:"인천공항 쉐이크쉑 버거", kind:"personal", who:"a"},
@@ -133,11 +135,20 @@ const SEED = {
     {id:"e81", cat:"b7", day:"d5", amount:3000, cur:"JPY", memo:"나카스 리버크루즈 (21:30)", kind:"shared", who:"a"},
     // 원화로 따로 낸 동엽 개인 지출 — real:true 는 동엽 원화 실부담에 더하는 건(면세점·쉐이크쇅 e4·e5는 빼뭈다).
     {id:"e78", cat:"b6", day:"d6", amount:20000, cur:"KRW", memo:"교통비 현금 사용", kind:"personal", who:"a", real:true},
-    {id:"e79", cat:"b6", day:"d6", amount:34000, cur:"KRW", memo:"왕복 공항버스 (한국)", kind:"personal", who:"a", real:true},
+    {id:"e79", cat:"b6", day:"d6", amount:34000, cur:"KRW", memo:"왕복 공항버스 (한국 2인)", kind:"shared", who:"a"},
     {id:"e80", cat:"b6", day:"d6", amount:5000, cur:"KRW", memo:"택시", kind:"personal", who:"a", real:true},
     {id:"e82", cat:"b8", day:"d6", amount:34000, cur:"JPY", memo:"마운자로 (슬림클리닉)", kind:"personal", who:"a"},
     {id:"e83", cat:"b8", day:"d6", amount:13000, cur:"JPY", memo:"오리파", kind:"personal", who:"a"},
-    {id:"e84", cat:"b8", day:"d6", amount:6000, cur:"JPY", memo:"오리파", kind:"personal", who:"b"}
+    {id:"e84", cat:"b8", day:"d6", amount:6000, cur:"JPY", memo:"오리파", kind:"personal", who:"b"},
+    // 12/04 귀국일 지출. e91·e92는 화영 개인 몫을 동엽이 대신 결제한 것 — 쓴 돈은 화영, 정산은 동엽이 받는다.
+    {id:"e85", cat:"b8", day:"d6", amount:3000, cur:"JPY", memo:"복권", kind:"personal", who:"a"},
+    {id:"e86", cat:"b6", day:"d6", amount:1800, cur:"JPY", memo:"짐 보관 (코인로커)", kind:"shared", who:"a"},
+    {id:"e87", cat:"b8", day:"d6", amount:2480, cur:"JPY", memo:"딸기 과자", kind:"shared", who:"a"},
+    {id:"e88", cat:"b5", day:"d6", amount:1280, cur:"JPY", memo:"공항", kind:"shared", who:"a"},
+    {id:"e89", cat:"b5", day:"d6", amount:6630, cur:"JPY", memo:"우오츄", kind:"personal", who:"a"},
+    {id:"e90", cat:"b8", day:"d6", amount:2240, cur:"JPY", memo:"포켓몬 카드", kind:"personal", who:"a"},
+    {id:"e91", cat:"b8", day:"d6", amount:3000, cur:"JPY", memo:"오리파 (동엽 대신 결제)", kind:"personal", who:"b", paidBy:"a"},
+    {id:"e92", cat:"b8", day:"d6", amount:50000, cur:"KRW", memo:"면세점 (동엽 대신 결제)", kind:"personal", who:"b", paidBy:"a"}
   ],
   todos: [
     // done: true는 앱을 열 때 휴대폰 쪽 항목에도 그대로 반영된다(mergeSeed). 이미 체크된 항목은 그대로 둔다.
