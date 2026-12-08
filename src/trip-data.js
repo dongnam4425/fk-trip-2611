@@ -112,7 +112,7 @@ const SEED = {
     {id:"e57", cat:"b9", day:"d5", amount:23150, cur:"JPY", memo:"나이키 신발", kind:"personal", who:"a"},
     {id:"e58", cat:"b5", day:"d5", amount:4220, cur:"JPY", memo:"모토무라 규카츠", kind:"shared", who:"a"},
     {id:"e59", cat:"b6", day:"d5", amount:1800, cur:"JPY", memo:"우버", kind:"shared", who:"a"},
-    {id:"e60", cat:"b8", day:"d5", amount:10450, cur:"JPY", memo:"스와로브스키 귀걸이", kind:"personal", who:"a"},
+    {id:"e60", cat:"b9", day:"d5", amount:10450, cur:"JPY", memo:"스와로브스키 귀걸이", kind:"personal", who:"a"},
     {id:"e61", cat:"b5", day:"d5", amount:1441, cur:"JPY", memo:"스타벅스", kind:"shared", who:"a"},
     {id:"e62", cat:"b5", day:"d5", amount:3531, cur:"JPY", memo:"키와미야 함바그", kind:"shared", who:"a"},
     {id:"e63", cat:"b6", day:"d5", amount:1400, cur:"JPY", memo:"우버", kind:"shared", who:"a"},

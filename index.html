@@ -410,7 +410,7 @@ const SEED = {
     {id:"e57", cat:"b9", day:"d5", amount:23150, cur:"JPY", memo:"나이키 신발", kind:"personal", who:"a"},
     {id:"e58", cat:"b5", day:"d5", amount:4220, cur:"JPY", memo:"모토무라 규카츠", kind:"shared", who:"a"},
     {id:"e59", cat:"b6", day:"d5", amount:1800, cur:"JPY", memo:"우버", kind:"shared", who:"a"},
-    {id:"e60", cat:"b8", day:"d5", amount:10450, cur:"JPY", memo:"스와로브스키 귀걸이", kind:"personal", who:"a"},
+    {id:"e60", cat:"b9", day:"d5", amount:10450, cur:"JPY", memo:"스와로브스키 귀걸이", kind:"personal", who:"a"},
     {id:"e61", cat:"b5", day:"d5", amount:1441, cur:"JPY", memo:"스타벅스", kind:"shared", who:"a"},
     {id:"e62", cat:"b5", day:"d5", amount:3531, cur:"JPY", memo:"키와미야 함바그", kind:"shared", who:"a"},
     {id:"e63", cat:"b6", day:"d5", amount:1400, cur:"JPY", memo:"우버", kind:"shared", who:"a"},
@@ -566,6 +566,8 @@ function tween(from, to, opt, up) {
 function enter(els, gap, y) { els = [...els].filter(Boolean); if (RM || !els.length || !MO) return; MO.animate(els, {opacity: [0, 1], y: [y || 14, 0]}, {duration: .45, delay: MO.stagger(gap || .04), ease: [.22, 1, .36, 1]}); }
 
 let S;
+// 스와로브스키 귀걸이(e60)는 '기념품, 일반 쇼핑'(b8)에서 '의류 쇼핑'(b9)으로 옮겼다 — 이미 b8로 저장된 기기에도 반영한다.
+const mvCloth = {e60: "b9"};
 function mergeSeed(old) {
   const r = Object.assign({}, old), hid = new Set(old.hidden || []);
   r.hidden = [...hid]; r.rev = SEED.rev;
@@ -619,6 +621,8 @@ function mergeSeed(old) {
   // 편의점·세븐일레븐·로손·패밀리마트 지출은 '기념품'에서 '식비, 디저트'(b5)로 옮겼다 — 이미 병합된 기기에도 한 번 반영한다.
   const convFood = new Set(["e7", "e10", "e32", "e42", "e44", "e47", "e50", "e51", "e54", "e55"]);
   r.expenses.forEach(e => { if (convFood.has(String(e.id))) e.cat = "b5"; });
+  // 스와로브스키 귀걸이(e60)는 '기념품'에서 '의류 쇼핑'(b9)으로 옮겼다 — 이미 병합된 기기에도 한 번 반영한다.
+  r.expenses.forEach(e => { const c = mvCloth[String(e.id)]; if (c) e.cat = c; });
   return r;
 }
 let merged = false;
@@ -628,6 +632,11 @@ if (S.rate === 8.6638) { S.rate = 8.23; try { localStorage.setItem("fk4", JSON.s
 // 예전 11/29 임시 기본 지출(e1~e3)은 실제 기록으로 대체됐다. 이미 새 기본값으로 병합된 기기에도 남지 않게 열 때마다 걷어낸다.
 if (Array.isArray(S.expenses) && S.expenses.some(e => e && /^e[123]$/.test(String(e.id)))) {
   S.expenses = S.expenses.filter(e => !(e && /^e[123]$/.test(String(e.id))));
+  try { localStorage.setItem("fk4", JSON.stringify(S)); } catch (e) {}
+}
+// 이미 병합이 끝난 기기에서도 스와로브스키 귀걸이(e60)는 '의류 쇼핑'(b9)으로 열자마자 옮긴다.
+if (Array.isArray(S.expenses) && S.expenses.some(e => e && mvCloth[String(e.id)] && e.cat !== mvCloth[String(e.id)])) {
+  S.expenses.forEach(e => { const c = e && mvCloth[String(e.id)]; if (c) e.cat = c; });
   try { localStorage.setItem("fk4", JSON.stringify(S)); } catch (e) {}
 }
 // 전체 장부로 갈아끼운 뒤 한 번만 정산완료 표시를 초기화한다 — 지금 남은 정산액이 그대로 보이게.
