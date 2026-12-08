@@ -457,7 +457,9 @@ const SEED = {
     {id:"e99", cat:"b8", day:"d6", amount:5482, cur:"JPY", memo:"치이카와 굿즈", kind:"personal", who:"b"},
     {id:"e100", cat:"b5", day:"d6", amount:6284, cur:"JPY", memo:"세븐일레븐", kind:"shared", who:"b"},
     {id:"e101", cat:"b5", day:"d6", amount:9900, cur:"JPY", memo:"라쿠텐치", kind:"shared", who:"b"},
-    {id:"e102", cat:"b5", day:"d6", amount:600, cur:"JPY", memo:"교자 만두", kind:"shared", who:"b"}
+    {id:"e102", cat:"b5", day:"d6", amount:600, cur:"JPY", memo:"교자 만두", kind:"shared", who:"b"},
+    // 파칭코 3,200엔은 화영 몫을 동엽이 대신 결제 — e91·e92와 같은 paidBy 처리
+    {id:"e103", cat:"b7", day:"d6", amount:3200, cur:"JPY", memo:"파칭코 (동엽 대신 결제)", kind:"personal", who:"b", paidBy:"a"}
   ],
   todos: [
     // done: true는 앱을 열 때 휴대폰 쪽 항목에도 그대로 반영된다(mergeSeed). 이미 체크된 항목은 그대로 둔다.
@@ -648,8 +650,8 @@ function mergeSeed(old) {
   // 12/04 왕복 공항버스(e79)는 2인 공용으로 바뀌었다 — 개인·real 로 저장된 예전 기록도 공용으로 옮긴다.
   const bx = r.expenses.find(e => String(e.id) === "e79");
   if (bx && ((bx.kind || "shared") === "personal" || bx.real)) { bx.kind = "shared"; bx.who = "a"; bx.memo = "왕복 공항버스 (한국 2인)"; delete bx.real; }
-  // 화영 몫을 동엽이 대신 결제한 e91·e92 — 예전 저장본에 paidBy가 없으면 채운다.
-  r.expenses.forEach(e => { if (/^e9[12]$/.test(String(e.id)) && !e.paidBy && e.kind === "personal" && e.who === "b") e.paidBy = "a"; });
+  // 다른 사람 몫을 대신 결제한 지출(e91·e92·e103) — 예전 저장본에 paidBy가 없으면 기본값에서 채운다.
+  r.expenses.forEach(e => { const s = (SEED.expenses || []).find(x => String(x.id) === String(e.id)); if (s && s.paidBy && !e.paidBy && (e.kind || "shared") === "personal") e.paidBy = s.paidBy; });
   return r;
 }
 let merged = false;
@@ -667,11 +669,12 @@ if (Array.isArray(S.expenses) && S.expenses.some(e => e && mvCloth[String(e.id)]
   try { localStorage.setItem("fk4", JSON.stringify(S)); } catch (e) {}
 }
 // 예전 백업을 불러온 기기처럼 mergeSeed를 거치지 않은 저장본도 열 때 한 번 맞춘다:
-// 왕복 공항버스(e79)는 2인 공용으로, 화영 몫 대신 결제(e91·e92)는 paidBy:"a"로.
-if (Array.isArray(S.expenses) && S.expenses.some(e => e && ((String(e.id) === "e79" && (e.real || (e.kind || "shared") === "personal")) || (/^e9[12]$/.test(String(e.id)) && !e.paidBy)))) {
+// 왕복 공항버스(e79)는 2인 공용으로, 다른 사람 몫을 대신 결제한 지출(e91·e92·e103)은 paidBy로.
+const seedPx = id => { const s = (SEED.expenses || []).find(x => String(x.id) === String(id)); return s && s.paidBy ? s.paidBy : null; };
+if (Array.isArray(S.expenses) && S.expenses.some(e => e && ((String(e.id) === "e79" && (e.real || (e.kind || "shared") === "personal")) || (seedPx(e.id) && !e.paidBy)))) {
   S.expenses.forEach(e => { if (!e) return; const id = String(e.id);
     if (id === "e79" && (e.real || (e.kind || "shared") === "personal")) { e.kind = "shared"; e.who = "a"; e.memo = "왕복 공항버스 (한국 2인)"; delete e.real; }
-    if (/^e9[12]$/.test(id) && !e.paidBy && (e.kind || "shared") === "personal" && e.who === "b") e.paidBy = "a"; });
+    if (seedPx(id) && !e.paidBy && (e.kind || "shared") === "personal") e.paidBy = seedPx(id); });
   try { localStorage.setItem("fk4", JSON.stringify(S)); } catch (e) {}
 }
 // 전체 장부로 갈아끼운 뒤 한 번만 정산완료 표시를 초기화한다 — 지금 남은 정산액이 그대로 보이게.

@@ -159,7 +159,9 @@ const SEED = {
     {id:"e99", cat:"b8", day:"d6", amount:5482, cur:"JPY", memo:"치이카와 굿즈", kind:"personal", who:"b"},
     {id:"e100", cat:"b5", day:"d6", amount:6284, cur:"JPY", memo:"세븐일레븐", kind:"shared", who:"b"},
     {id:"e101", cat:"b5", day:"d6", amount:9900, cur:"JPY", memo:"라쿠텐치", kind:"shared", who:"b"},
-    {id:"e102", cat:"b5", day:"d6", amount:600, cur:"JPY", memo:"교자 만두", kind:"shared", who:"b"}
+    {id:"e102", cat:"b5", day:"d6", amount:600, cur:"JPY", memo:"교자 만두", kind:"shared", who:"b"},
+    // 파칭코 3,200엔은 화영 몫을 동엽이 대신 결제 — e91·e92와 같은 paidBy 처리
+    {id:"e103", cat:"b7", day:"d6", amount:3200, cur:"JPY", memo:"파칭코 (동엽 대신 결제)", kind:"personal", who:"b", paidBy:"a"}
   ],
   todos: [
     // done: true는 앱을 열 때 휴대폰 쪽 항목에도 그대로 반영된다(mergeSeed). 이미 체크된 항목은 그대로 둔다.
